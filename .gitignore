@@ -1,0 +1,14 @@
+# Build output
+target/
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Real barcode images for local experiments. Never commit them: they may contain personal data.
+samples/
