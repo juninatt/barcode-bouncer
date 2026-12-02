@@ -23,6 +23,7 @@
     <maven.compiler.release>${java.version}</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+    <main.class>io.github.juninatt.barcodebouncer.cli.Main</main.class>
 
     <!-- Dependencies -->
     <zxing.version>3.5.4</zxing.version>
@@ -42,6 +43,7 @@
     <spotless-plugin.version>3.12.0</spotless-plugin.version>
     <spotbugs-plugin.version>4.10.5.0</spotbugs-plugin.version>
     <jacoco-plugin.version>0.8.16</jacoco-plugin.version>
+    <exec-plugin.version>3.8.0</exec-plugin.version>
   </properties>
 
   <dependencyManagement>
@@ -294,6 +296,22 @@
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-jar-plugin</artifactId>
         <version>${jar-plugin.version}</version>
+        <configuration>
+          <archive>
+            <manifest>
+              <mainClass>${main.class}</mainClass>
+            </manifest>
+          </archive>
+        </configuration>
+      </plugin>
+
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>exec-maven-plugin</artifactId>
+        <version>${exec-plugin.version}</version>
+        <configuration>
+          <mainClass>${main.class}</mainClass>
+        </configuration>
       </plugin>
     </plugins>
   </build>
