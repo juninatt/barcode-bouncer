@@ -1,0 +1,7 @@
+# Send only what the build needs. Above all, never send local sample images,
+# which may contain personal data.
+*
+!.mvn/
+!mvnw
+!pom.xml
+!src/
