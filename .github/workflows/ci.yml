@@ -27,3 +27,26 @@ jobs:
 
       - name: Build, test and run quality gates
         run: ./mvnw --batch-mode --no-transfer-progress verify
+
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build image
+        run: docker build --tag barcode-bouncer:ci .
+
+      # Run with the same restrictions as recommended to users, and expect the
+      # high-risk exit code for a malicious payload.
+      - name: Smoke test hardened container
+        run: |
+          set +e
+          docker run --rm --network none --read-only --cap-drop ALL \
+            --security-opt no-new-privileges --memory 512m --pids-limit 64 \
+            barcode-bouncer:ci --text 'https://bank.example@10.0.0.1/'
+          status=$?
+          set -e
+          test "$status" -eq 2
