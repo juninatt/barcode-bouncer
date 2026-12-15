@@ -70,7 +70,7 @@ text  (used by all for safe output)
 | Threat | Measure |
 |---|---|
 | Image decompression bomb | File size (20 MB) and pixel count (40 M) checked from the header before decoding. |
-| Exotic image codecs | ZXing's optional extra codec dependency is excluded; only the JDK's readers are used. |
+| Exotic image codecs | ZXing's optional codec and command-line dependencies are excluded, and the build fails if they return; only the JDK's image readers are used. |
 | zlib decompression bomb | Output capped at 64 KiB; high compression ratios are flagged. |
 | Malicious length fields | Every length is validated against the data actually available. |
 | Terminal injection | All payload text reaches output only through `SafeText`. |
@@ -79,10 +79,27 @@ text  (used by all for safe output)
 | Leaking content into logs | `Payload.toString()` omits the content. |
 | Hidden characters in the code base | Java sources must be ASCII-only, enforced by a test; other characters are written as escapes. |
 
+## Packaging
+
+- **Distributed as a Docker image** on GitHub Container Registry, so users need nothing but Docker.
+  Images are built for amd64 and arm64 when a release is published, with provenance and an SBOM
+  attached.
+- **The image holds as little as possible:** a Java runtime trimmed with jlink to the two modules
+  the tool needs, the application and its dependencies, on a distroless base without shell or
+  package manager. It runs as a non-root user.
+- **Isolation comes from how the container is run.** The documented command removes network
+  access, capabilities and write access, limits memory and processes, and mounts only the current
+  folder, read-only. CI runs the image with exactly these restrictions.
+- **Base images are pinned by digest** and kept current by Dependabot. The build stage runs the
+  Maven wrapper, so the image always uses the same verified Maven version as everyone else. It
+  installs `unzip` first, because without it the wrapper silently switches to a differently
+  packaged download and its checksum check fails.
+- **The jar keeps its dependencies separate** in `lib/`, referenced from the manifest, so their
+  licences stay intact and `java -jar` works without a fat jar.
+
 ## Code style and quality
 
-- **Java 25**, the latest LTS release. End users will get a packaged build and will not need Java
-  installed themselves.
+- **Java 25**, the latest LTS release. End users run the Docker image and do not need Java.
 - **Formatting:** google-java-format via Spotless; the build fails on unformatted code.
 - **Static analysis:** Error Prone at compile time, with all warnings treated as errors;
   SpotBugs with FindSecBugs on the compiled classes.
@@ -109,23 +126,22 @@ text  (used by all for safe output)
   version (from the commit types) and a generated `CHANGELOG.md`. Merging it tags and publishes
   the release, so releasing stays a deliberate step. That pull request is the only exception to
   working directly on `main`. Before 1.0.0, breaking changes bump the minor version.
-- CI runs the full build on every push. Dependabot proposes dependency and action updates, with
-  commit messages in the same format.
-- GitHub Actions are pinned to commit SHAs. Workflow tokens are read-only, except for the release
-  job, which needs to create pull requests, tags and releases.
+- CI runs the full build and a smoke test of the hardened container on every push. Dependabot
+  proposes dependency, base image and action updates, with commit messages in the same format.
+- GitHub Actions are pinned to commit SHAs. Workflow tokens are read-only, except in the release
+  workflow: one job creates pull requests, tags and releases, and one publishes the image.
 
 ## Known limitations
 
 - Detection is heuristic and will miss novel tricks.
 - UIC ticket signatures are not verified.
 - The newer ticket format DOSIPAS (ASN.1) is not parsed.
-- Pull requests opened by release-please with the default workflow token do not trigger CI. The
-  release pull request only changes the version and changelog; the code it releases has already
-  passed CI on `main`.
+- Workflows on release-please's pull requests wait for manual approval, since the pull requests
+  are opened by a bot. The release pull request only changes the version and changelog; the code
+  it releases has already passed CI on `main`.
 - ZXing 3.5 cannot read back some QR codes it generates itself (for example the text
   `javascript:alert(1)`), so tests avoid such inputs.
 
 ## Planned
 
-- Packaging that needs no setup by the user (for example a Docker image).
 - Fuzz testing of the parsers.
