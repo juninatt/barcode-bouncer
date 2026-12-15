@@ -69,7 +69,7 @@
       <exclusions>
         <!-- Only used by ZXing's own command-line tool. -->
         <exclusion>
-          <groupId>com.beust</groupId>
+          <groupId>org.jcommander</groupId>
           <artifactId>jcommander</artifactId>
         </exclusion>
         <!-- Extra image codecs mean extra attack surface; the JDK's readers are enough. -->
@@ -141,6 +141,14 @@
                 <requirePluginVersions/>
                 <dependencyConvergence/>
                 <banDuplicatePomDependencyVersions/>
+                <!-- Excluded from ZXing on purpose; fail loudly if they come back. -->
+                <bannedDependencies>
+                  <excludes>
+                    <exclude>com.beust:jcommander</exclude>
+                    <exclude>org.jcommander:jcommander</exclude>
+                    <exclude>com.github.jai-imageio</exclude>
+                  </excludes>
+                </bannedDependencies>
               </rules>
             </configuration>
           </execution>
