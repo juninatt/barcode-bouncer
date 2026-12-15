@@ -7,22 +7,26 @@ flagged with a severity and an explanation.
 It is a learning project about input validation and the attack surface of barcode scanners:
 what a malicious code could do to a careless scanner app, and how to read one safely.
 
-## Requirements
-
-- Java 25
-
-Maven does not need to be installed; the included wrapper (`mvnw`) downloads a pinned version and
-verifies its checksum.
-
 ## Usage
 
+The only requirement is [Docker](https://docs.docker.com/get-docker/). Run the tool from the
+folder that holds your images:
+
 ```sh
-./mvnw -q compile exec:java -Dexec.args="ticket.png"
-./mvnw -q compile exec:java -Dexec.args="--text https://bank.example@10.0.0.1/"
+docker run --rm --network none --read-only --cap-drop ALL \
+  --security-opt no-new-privileges --memory 512m --pids-limit 64 \
+  -v "$PWD:/work:ro" ghcr.io/juninatt/barcode-bouncer ticket.png
 ```
 
-On Windows, use `mvnw.cmd` and quote the whole `-Dexec.args=...` argument. A self-contained
-package that needs no setup is planned. Example output:
+The options lock the container down: no network access, a read-only file system, no Linux
+capabilities and limited memory and processes. The current folder is mounted read-only, and
+nothing outside it is visible. The image has no shell and runs as a non-root user.
+
+To inspect text instead of an image, replace `ticket.png` with `--text "https://..."`.
+On Windows PowerShell, use `${PWD}` instead of `$PWD` and a backtick instead of `\` for line
+breaks.
+
+Example output:
 
 ```text
 [1] text from command line, 30 bytes, 30 characters
@@ -35,7 +39,7 @@ Findings:
 Verdict: HIGH RISK - do not act on this content.
 ```
 
-Exit codes of the application: `0` no high-risk findings, `1` usage error or unreadable input, `2` at least one
+Exit codes: `0` no high-risk findings, `1` usage error or unreadable input, `2` at least one
 high-risk finding.
 
 ## What is checked
@@ -56,12 +60,18 @@ The checks are heuristics. A clean result does not prove that content is safe. S
 
 ## Development
 
+Requires Java 25. Maven does not need to be installed; the included wrapper (`mvnw`) downloads
+a pinned version and verifies its checksum.
+
 ```sh
-./mvnw verify          # build, tests, formatting, static analysis, coverage
-./mvnw spotless:apply  # format the code
+./mvnw verify                      # build, tests, formatting, static analysis, coverage
+./mvnw spotless:apply              # format the code
+./mvnw package -DskipTests         # build target/barcode-bouncer-<version>.jar and target/lib/
+java -jar target/barcode-bouncer-<version>.jar ticket.png
+docker build -t barcode-bouncer .  # build the image locally
 ```
 
-All of these run in CI on every push. Test data is always generated; real tickets or other
+CI runs the full build and a smoke test of the hardened container on every push. Test data is always generated; real tickets or other
 personal data never belong in the repository.
 
 ## License
