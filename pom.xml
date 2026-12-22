@@ -4,7 +4,7 @@
 
   <groupId>io.github.juninatt</groupId>
   <artifactId>barcode-bouncer</artifactId>
-  <version>0.1.0</version>
+  <version>0.1.1</version>
   <name>Barcode Bouncer</name>
   <description>Decodes QR and Aztec codes and inspects the content safely, without ever acting on it.</description>
   <url>https://github.com/juninatt/barcode-bouncer</url>
