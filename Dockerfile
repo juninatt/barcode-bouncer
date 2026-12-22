@@ -25,7 +25,7 @@ RUN jlink --add-modules java.base,java.desktop \
     --output /opt/jre
 
 # Runtime stage: no shell, no package manager, non-root user.
-FROM gcr.io/distroless/base-debian13:nonroot@sha256:7088bf1cdc94a65af4e0d5ad94518ed489a372dec1ece38ff4411c6c15fb5864
+FROM gcr.io/distroless/base-debian13:nonroot@sha256:90ec1ffea069bc956aefca8e868eaf22db7126950e25fc63913c07a5c518ec75
 
 COPY --from=build /opt/jre /opt/jre
 COPY --from=build /app /app
