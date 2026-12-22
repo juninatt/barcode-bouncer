@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.1.1](https://github.com/juninatt/barcode-bouncer/compare/v0.1.0...v0.1.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* **deps:** exclude zxing's command-line dependency ([c4215d7](https://github.com/juninatt/barcode-bouncer/commit/c4215d7fde4da075d0a9dcdd69c192e0db830a4f))
+
+
+### Documentation
+
+* **decisions:** record packaging decisions ([c15a7b4](https://github.com/juninatt/barcode-bouncer/commit/c15a7b45ae4405325f00b7c2f31e6bbcdcacedd8))
+* **readme:** document running with docker ([be58b95](https://github.com/juninatt/barcode-bouncer/commit/be58b95722105301ff427ff51c55d3ca8daaddcf))
+
 ## 0.1.0 (2026-12-02)
 
 
