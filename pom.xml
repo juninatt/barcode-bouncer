@@ -24,7 +24,7 @@
     <main.class>io.github.juninatt.barcodebouncer.cli.Main</main.class>
 
     <!-- Dependencies -->
-    <zxing.version>3.5.4</zxing.version>
+    <zxing.version>3.6.0</zxing.version>
     <junit.version>6.1.3</junit.version>
 
     <!-- Quality tooling -->
