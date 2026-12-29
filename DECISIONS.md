@@ -112,6 +112,10 @@ text  (used by all for safe output)
 - **Dependencies:** as few as possible, with every version pinned, including Maven plugins and the
   Maven version used by the wrapper (verified by checksum).
 - **Tests** use generated data only. Real tickets or personal data never enter the repository.
+- **Fuzz tests** feed random and damaged data to the image decoder, the ticket parser, the text
+  checks and the report. They are plain JUnit tests with fixed seeds, so they need no extra
+  dependency and give the same result on every build. `-Dfuzz.iterations=<n>` runs a longer search;
+  a bug found that way gets its own regression test.
 
 ## Workflow
 
@@ -141,7 +145,3 @@ text  (used by all for safe output)
   it releases has already passed CI on `main`.
 - ZXing 3.5 cannot read back some QR codes it generates itself (for example the text
   `javascript:alert(1)`), so tests avoid such inputs.
-
-## Planned
-
-- Fuzz testing of the parsers.
