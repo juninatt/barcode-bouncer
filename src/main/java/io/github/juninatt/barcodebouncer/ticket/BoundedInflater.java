@@ -63,7 +63,7 @@ public final class BoundedInflater {
       byte[] buffer = new byte[BUFFER_SIZE];
       while (!inflater.finished()) {
         int n = inflater.inflate(buffer);
-        if (n == 0) {
+        if (n == 0 && !inflater.finished()) {
           // No progress: the input ran out or needs a dictionary we do not have.
           Outcome outcome =
               inflater.needsDictionary() ? Outcome.NEEDS_DICTIONARY : Outcome.INCOMPLETE_STREAM;

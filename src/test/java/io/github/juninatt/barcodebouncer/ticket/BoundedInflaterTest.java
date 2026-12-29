@@ -22,6 +22,16 @@ class BoundedInflaterTest {
   }
 
   @Test
+  void acceptsValidStreamWithoutContent() {
+    byte[] compressed = SyntheticTickets.zlib(new byte[0]);
+
+    BoundedInflater.Result r = BoundedInflater.inflate(compressed, 0, compressed.length, 1024);
+
+    assertEquals(Outcome.COMPLETE, r.outcome());
+    assertEquals(0, r.size());
+  }
+
+  @Test
   void respectsOffsetAndLength() {
     byte[] compressed = SyntheticTickets.zlib(new byte[] {1, 2, 3});
     byte[] padded = SyntheticTickets.concat(new byte[] {9, 9}, compressed, new byte[] {9});
