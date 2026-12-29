@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.2](https://github.com/juninatt/barcode-bouncer/compare/v0.1.1...v0.1.2) (2026-12-29)
+
+
+### Bug Fixes
+
+* **decode:** reject images that crash the reader ([51df71d](https://github.com/juninatt/barcode-bouncer/commit/51df71d00e34dc27532e5a2e3f834b8f030e1a74))
+* **ticket:** accept empty compressed data ([49a91e5](https://github.com/juninatt/barcode-bouncer/commit/49a91e5db609a2053e1fab24d61f42f238c83ed4))
+
 ## [0.1.1](https://github.com/juninatt/barcode-bouncer/compare/v0.1.0...v0.1.1) (2026-12-22)
 
 
