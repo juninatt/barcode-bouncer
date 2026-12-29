@@ -10,4 +10,8 @@ public class ImageRejectedException extends Exception {
   public ImageRejectedException(String message) {
     super(message);
   }
+
+  public ImageRejectedException(String message, Throwable cause) {
+    super(message, cause);
+  }
 }

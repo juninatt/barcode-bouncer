@@ -8,12 +8,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import io.github.juninatt.barcodebouncer.TestImages;
 import io.github.juninatt.barcodebouncer.model.Payload;
 import io.github.juninatt.barcodebouncer.ticket.SyntheticTickets;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
+import javax.imageio.ImageIO;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -88,6 +91,17 @@ class BarcodeDecoderTest {
   @Test
   void rejectsNonImage() throws Exception {
     Path p = Files.writeString(dir.resolve("not-an-image.png"), "<?php system($_GET['c']); ?>");
+    assertThrows(ImageRejectedException.class, () -> new BarcodeDecoder().decode(p));
+  }
+
+  @Test
+  void rejectsDamagedImageThatCrashesTheReader() throws Exception {
+    ByteArrayOutputStream bmp = new ByteArrayOutputStream();
+    ImageIO.write(new BufferedImage(1, 1, BufferedImage.TYPE_INT_RGB), "bmp", bmp);
+    byte[] data = bmp.toByteArray();
+    data[13] = (byte) 0xFF; // high byte of the pixel data offset, which becomes negative
+    Path p = Files.write(dir.resolve("damaged.bmp"), data);
+
     assertThrows(ImageRejectedException.class, () -> new BarcodeDecoder().decode(p));
   }
 

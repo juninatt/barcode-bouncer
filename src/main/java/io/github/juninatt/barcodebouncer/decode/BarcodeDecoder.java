@@ -141,6 +141,9 @@ public final class BarcodeDecoder {
                   + " pixels.");
         }
         return reader.read(0);
+      } catch (RuntimeException e) {
+        // The JDK's readers throw all kinds of unchecked exceptions on damaged files.
+        throw new ImageRejectedException("The image is damaged.", e);
       } finally {
         reader.dispose();
       }
